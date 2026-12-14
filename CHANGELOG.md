@@ -6,6 +6,11 @@ All notable changes to this project are written here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- The coach's conversation memory no longer adds stray punctuation between an answer's title,
+  steps and text (like "Hello!." or ".;").
+
 ## [0.10.0] - 2026-11-08
 
 WoW Coach is now a real desktop app in a game-style look: chat with your coach, quick

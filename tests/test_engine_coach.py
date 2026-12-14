@@ -6,10 +6,11 @@ from pathlib import Path
 import pytest
 from test_engine_support import GOOD_REPLY, KEY, NOW, SAVE, World, make_world
 
+from wow_coach.advice.contract import AdviceAnswer
 from wow_coach.advice.reader import read_advice_file
 from wow_coach.ai.base import AIError, FakeProvider
 from wow_coach.app_settings import AppSettings
-from wow_coach.engine.coach import ChatCoach
+from wow_coach.engine.coach import ChatCoach, _answer_as_text
 from wow_coach.engine.conversation import (
     ChatMessage,
     append_messages,
@@ -419,3 +420,39 @@ def test_coach_notes_are_left_out_when_the_player_says_so(tmp_path: Path) -> Non
         provider = FakeProvider([GOOD_REPLY])
         coach_for(world, provider, AppSettings(send_coach_notes=send)).ask("hi")
         assert ("PLAYER-NOTE-TEXT" in prompt_text(provider)) is expected
+
+
+# ---------------------------------------------------------------------------
+# The remembered text of an answer (no stray punctuation)
+# ---------------------------------------------------------------------------
+
+
+def _answer(title: str, steps: tuple[str, ...] = (), text: str = "") -> AdviceAnswer:
+    return AdviceAnswer(answered_at=0, source="test", title=title, steps=steps, text=text)
+
+
+def test_remembered_text_adds_a_period_after_a_plain_title() -> None:
+    assert _answer_as_text(_answer("Next steps", ("Go north",), "Why.")) == (
+        "Next steps. Go north Why."
+    )
+
+
+@pytest.mark.parametrize("title", ["Hello!", "Ready?", "Done."])
+def test_remembered_text_keeps_a_title_that_already_ends_in_punctuation(title: str) -> None:
+    assert _answer_as_text(_answer(title, text="Head to town.")) == f"{title} Head to town."
+
+
+def test_remembered_text_does_not_put_a_semicolon_after_a_finished_step() -> None:
+    steps = ("Keep your Linen Cloth for now.", "Travel south")
+    assert (
+        _answer_as_text(_answer("Plan", steps))
+        == "Plan. Keep your Linen Cloth for now. Travel south"
+    )
+
+
+def test_remembered_text_still_separates_unfinished_steps_with_semicolons() -> None:
+    assert _answer_as_text(_answer("Plan", ("Go north", "Go south"))) == "Plan. Go north; Go south"
+
+
+def test_remembered_text_skips_an_empty_title() -> None:
+    assert _answer_as_text(_answer("", ("Go north",))) == "Go north"
