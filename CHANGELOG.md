@@ -6,6 +6,12 @@ All notable changes to this project are written here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- A reload the addon did not start (a plain `/reload`, the game menu or another addon) is
+  now saved with reason `save`. It used to say `logout`, so the watcher showed a logout
+  that never happened. `logout` is now used only for a real logout or exit.
+
 ## [0.10.0] - 2026-11-08
 
 WoW Coach is now a real desktop app in a game-style look: chat with your coach, quick

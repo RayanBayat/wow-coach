@@ -1178,6 +1178,14 @@ for _, message in ipairs(reloaded.errors) do
     check(not message:find("^spells: "), "a missing spellbook line is skipped, not an error")
 end
 
+-- A reload the addon did not start (game menu, another addon, /reload) is not a logout.
+installFakeGameWithClock()
+loadAddon()
+fire("PLAYER_LOGOUT")
+check(savedCharacter().snapshot.reason == "save",
+    "a reload the addon did not start is saved with reason save, not logout")
+check(savedCharacter().progress[1].reason == "save", "its progress point says save too")
+
 -- The very first save, unloaded and with nothing better: saved, so there is something.
 installFakeGameWithClock()
 loadAddon()
