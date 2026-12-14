@@ -6,6 +6,11 @@ All notable changes to this project are written here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- Gear hints no longer call a lower item level item an upgrade over a gray worn item. The
+  gray rule now only applies when the item levels are equal or one is missing.
+
 ## [0.10.0] - 2026-11-08
 
 WoW Coach is now a real desktop app in a game-style look: chat with your coach, quick
