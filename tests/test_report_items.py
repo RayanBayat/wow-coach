@@ -1,7 +1,8 @@
 """Tests for the item sections of the status report: gear, bags, bank, mail, recipes."""
 
+from wow_coach.class_weapons import CLASSES_BY_WEAPON_SKILL, FOREVER_CLASSES
 from wow_coach.report import format_status
-from wow_coach.report_gear_hints import gear_hints_section
+from wow_coach.report_gear_hints import WEAPON_SKILL, gear_hints_section
 from wow_coach.report_items import (
     bags_section,
     bank_section,
@@ -214,6 +215,7 @@ def _mage(bag_items: list[Table], **changes: object) -> Table:
     """A level 10 mage who wears a staff, has no wand, and carries ``bag_items``."""
     snapshot: Table = {
         "level": 10,
+        "classFile": "MAGE",
         "professions": [
             {"name": "Staves", "rank": 5, "maxRank": 50, "category": "Weapon Skills"},
             {"name": "Wands", "rank": 5, "maxRank": 50, "category": "Weapon Skills"},
@@ -242,13 +244,46 @@ def test_armor_without_proficiency_is_flagged() -> None:
     assert "- Can't use: Clasped Belt (armor type Mail" in text
 
 
-def test_weapon_without_skill_says_a_weapon_master_may_teach_it() -> None:
-    axe = _bag_item("Rusty Axe", "Weapon", "One-Handed Axes", "One-Hand", 3)
-    text = gear_hints_section(_mage([axe]))
-    assert "Rusty Axe" in text
-    assert "no Axes weapon skill" in text
+def test_weapon_the_class_can_learn_says_a_weapon_master_may_teach_it() -> None:
+    sword = _bag_item("Rusty Sword", "Weapon", "One-Handed Swords", "One-Hand", 3)
+    text = gear_hints_section(_mage([sword]))
+    assert "Rusty Sword" in text
+    assert "no Swords weapon skill" in text
     assert "weapon master" in text
     assert "((" not in text and "))" not in text  # one pair of brackets reads better
+
+
+def test_weapon_the_class_can_never_learn_says_sell_it() -> None:
+    axe = _bag_item("Rusty Axe", "Weapon", "Two-Handed Axes", "Two-Hand", 3)
+    text = gear_hints_section(_mage([axe]))
+    assert (
+        "- Can't use: Rusty Axe (weapon type Two-Handed Axes; "
+        "this class can never use it, you can sell it)"
+    ) in text
+    assert "weapon master" not in text
+
+
+def test_a_rogue_is_not_told_to_sell_an_axe() -> None:
+    """Rogues can learn axes in Forever. In Classic Era they can't, so this is easy to get wrong."""
+    axe = _bag_item("Rusty Axe", "Weapon", "One-Handed Axes", "One-Hand", 3)
+    text = gear_hints_section(_mage([axe], classFile="ROGUE"))
+    assert "weapon master" in text
+    assert "never use" not in text
+
+
+def test_unknown_class_keeps_the_careful_text() -> None:
+    axe = _bag_item("Rusty Axe", "Weapon", "Two-Handed Axes", "Two-Hand", 3)
+    for class_file in (None, "DEATHKNIGHT"):
+        text = gear_hints_section(_mage([axe], classFile=class_file))
+        assert "weapon master" in text
+        assert "never" not in text
+
+
+def test_every_weapon_type_has_a_class_list() -> None:
+    assert set(CLASSES_BY_WEAPON_SKILL) == set(WEAPON_SKILL.values())
+    for skill, classes in CLASSES_BY_WEAPON_SKILL.items():
+        assert classes, skill
+        assert classes <= FOREVER_CLASSES, skill
 
 
 def test_empty_wand_slot_is_a_possible_upgrade() -> None:
