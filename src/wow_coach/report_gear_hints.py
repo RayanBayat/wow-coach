@@ -157,11 +157,15 @@ def _worn_text(worn: Table) -> str:
 def _is_better(item: Table, worn: Table) -> bool:
     """The simple rule: a higher item level, or a real item replacing a gray one.
 
-    Needs the numbers on both sides; with a missing item level we say nothing.
+    The gray rule never overrides the numbers: a lower item level is not an upgrade,
+    even over a gray item. It only applies when the levels are equal or one is missing.
     """
     new_level, worn_level = _item_level(item), _item_level(worn)
-    if new_level is not None and worn_level is not None and new_level > worn_level:
-        return True
+    if new_level is not None and worn_level is not None:
+        if new_level > worn_level:
+            return True
+        if new_level < worn_level:
+            return False
     return _is_gray(worn) and as_number(item.get("quality")) not in (None, GRAY_QUALITY)
 
 

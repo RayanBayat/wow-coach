@@ -97,8 +97,11 @@ local MAX_LEVEL = 60             -- Forever's level cap: below it, every level n
 local PLAYED_ASK_DELAY_SECONDS = 3
 local PLAYED_ANSWER_WAIT_SECONDS = 10
 
--- Why the next snapshot is taken. /coach sets this to "coach" before reloading.
-local pendingReason = "logout"
+-- Why the next snapshot is taken. /coach and asking the coach set this ("coach",
+-- "ask") before reloading. "save" is for a reload the addon did not start (the game
+-- menu, another addon): it is only called "logout" when the character is really
+-- being unloaded (see takeSnapshot).
+local pendingReason = "save"
 
 
 -------------------------------------------------------------------------------
@@ -1260,6 +1263,9 @@ end
 local function takeSnapshot(reason)
     local entry = characterTable()
     local snapshot = buildSnapshot(reason)
+    if reason == "save" and looksUnloaded(snapshot) then
+        snapshot.reason = "logout"  -- only a real logout or quit unloads the character
+    end
     if not looksUnloaded(snapshot) then
         saveSnapshot(entry, snapshot)
     elseif snapshotBeforeLogout then
