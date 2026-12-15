@@ -495,7 +495,8 @@ def test_too_many_connections_are_refused(rig: Rig) -> None:
             idle.append(socket.create_connection(("127.0.0.1", server.port), timeout=5))
         time.sleep(0.3)
         extra = socket.create_connection(("127.0.0.1", server.port), timeout=5)
-        extra.sendall(b"GET / HTTP/1.0\r\n\r\n")
+        # The server refuses without reading a request, so this test doesn't send one. On Windows,
+        # closing a connection that still holds unread bytes can lose the answer on its way here.
         assert extra.recv(100).startswith(b"HTTP/1.0 503")
         extra.close()
     finally:
