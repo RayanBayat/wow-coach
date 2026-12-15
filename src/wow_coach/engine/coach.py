@@ -83,10 +83,30 @@ def provider_id(name: str) -> str:
     return "-".join(words) or "unknown"
 
 
+SENTENCE_END = (".", "!", "?")
+
+
+def _as_sentence(title: str) -> str:
+    """The title with a period added, unless it already ends like a sentence."""
+    if not title or title.endswith(SENTENCE_END):
+        return title
+    return title + "."
+
+
+def _join_steps(steps: tuple[str, ...]) -> str:
+    """The steps in one line: "; " between steps, but only where no punctuation ends one."""
+    joined = ""
+    for step in steps:
+        if joined:
+            joined += " " if joined.endswith(SENTENCE_END) else "; "
+        joined += step
+    return joined
+
+
 def _answer_as_text(answer: AdviceAnswer) -> str:
     """The answer in one piece of text, for the conversation memory."""
-    steps = "; ".join(answer.steps)
-    return " ".join(part for part in (answer.title + ".", steps, answer.text) if part)
+    parts = (_as_sentence(answer.title), _join_steps(answer.steps), answer.text)
+    return " ".join(part for part in parts if part)
 
 
 class ChatCoach:

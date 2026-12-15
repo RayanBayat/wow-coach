@@ -13,6 +13,8 @@ All notable changes to this project are written here. The format follows
 - A reload the addon did not start (a plain `/reload`, the game menu or another addon) is
   now saved with reason `save`. It used to say `logout`, so the watcher showed a logout
   that never happened. `logout` is now used only for a real logout or exit.
+- The coach's conversation memory no longer adds stray punctuation between an answer's title,
+  steps and text (like "Hello!." or ".;").
 
 ## [0.10.0] - 2026-11-08
 
