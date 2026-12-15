@@ -6,6 +6,7 @@ says "possible", and it never guesses: if the snapshot lacks the facts needed fo
 check (proficiency lines, item levels), that check is skipped.
 """
 
+from wow_coach.class_weapons import class_can_never_learn
 from wow_coach.report_values import Table, as_number, as_table, as_tables, as_text, number_text
 
 GRAY_QUALITY = 0
@@ -107,7 +108,9 @@ def _skills(snapshot: Table, category: str) -> set[str] | None:
     return names or None
 
 
-def _cant_use_reason(item: Table, armor: set[str] | None, weapons: set[str] | None) -> str | None:
+def _cant_use_reason(
+    item: Table, armor: set[str] | None, weapons: set[str] | None, class_file: str | None
+) -> str | None:
     """Why this character can't use the item, or None."""
     sub_kind = as_text(item.get("subType")) or ""
     kind = as_text(item.get("type"))
@@ -118,6 +121,8 @@ def _cant_use_reason(item: Table, armor: set[str] | None, weapons: set[str] | No
     if kind == "Weapon" and weapons is not None and sub_kind in WEAPON_SKILL:
         skill = WEAPON_SKILL[sub_kind]
         if skill not in weapons:
+            if class_can_never_learn(class_file, skill):
+                return f"weapon type {sub_kind}; this class can never use it, you can sell it"
             return (
                 f"weapon type {sub_kind}, but this character has no {skill} weapon skill yet; "
                 "a weapon master teaches some weapon skills, so check before selling it"
@@ -214,10 +219,11 @@ def gear_hints_section(snapshot: Table) -> str:
     armor, weapons = _skills(snapshot, ARMOR_CATEGORY), _skills(snapshot, WEAPON_CATEGORY)
     worn_items = as_tables(snapshot.get("gear"))
     character_level = as_number(snapshot.get("level"))
+    class_file = as_text(snapshot.get("classFile"))
     cant_use, upgrades = [], []
     for item in _bag_items(snapshot):
         name = as_text(item.get("name")) or "?"
-        if reason := _cant_use_reason(item, armor, weapons):
+        if reason := _cant_use_reason(item, armor, weapons, class_file):
             cant_use.append(f"- Can't use: {name} ({reason})")
         elif target := _upgrade_target(item, worn_items):
             upgrades.append(
