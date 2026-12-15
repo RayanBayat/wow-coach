@@ -276,11 +276,25 @@ def test_miscellaneous_items_are_never_flagged() -> None:
     assert gear_hints_section(_mage([pick, ring])) == ""
 
 
-def test_gray_worn_item_is_replaced_by_a_better_quality_one() -> None:
+def test_gray_worn_item_is_replaced_by_a_better_quality_one_of_the_same_level() -> None:
+    gray = {"slot": "Back", "name": "Rag", "itemLevel": 12, "quality": 0}
+    cloak = _bag_item("Plain Cloak", "Armor", "Cloth", "Back", 12)
+    text = gear_hints_section(_mage([cloak], gear=[gray]))
+    assert "Plain Cloak (item level 12) for Back: Rag (item level 12, gray)" in text
+
+
+def test_gray_worn_item_is_replaced_when_the_bag_item_has_no_item_level() -> None:
     gray = {"slot": "Back", "name": "Rag", "itemLevel": 12, "quality": 0}
     cloak = _bag_item("Plain Cloak", "Armor", "Cloth", "Back", 3)
+    del cloak["itemLevel"]
     text = gear_hints_section(_mage([cloak], gear=[gray]))
-    assert "Plain Cloak (item level 3) for Back: Rag (item level 12, gray)" in text
+    assert "Plain Cloak for Back: Rag (item level 12, gray)" in text
+
+
+def test_lower_item_level_is_no_upgrade_even_over_a_gray_worn_item() -> None:
+    gray = {"slot": "Back", "name": "Rag", "itemLevel": 12, "quality": 0}
+    cloak = _bag_item("Plain Cloak", "Armor", "Cloth", "Back", 3)
+    assert gear_hints_section(_mage([cloak], gear=[gray])) == ""
 
 
 def test_item_that_needs_a_higher_level_says_so() -> None:

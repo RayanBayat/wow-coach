@@ -8,6 +8,8 @@ All notable changes to this project are written here. The format follows
 
 ### Fixed
 
+- Gear hints no longer call a lower item level item an upgrade over a gray worn item. The
+  gray rule now only applies when the item levels are equal or one is missing.
 - A reload the addon did not start (a plain `/reload`, the game menu or another addon) is
   now saved with reason `save`. It used to say `logout`, so the watcher showed a logout
   that never happened. `logout` is now used only for a real logout or exit.
