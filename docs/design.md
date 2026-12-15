@@ -86,7 +86,7 @@ CoachLinkDB = {
 | Field | Type | Meaning |
 |---|---|---|
 | `savedAt` | number | Unix time (seconds) when the snapshot was taken |
-| `reason` | string | Why it was taken: `"logout"` (logout, exit or a plain `/reload`), `"coach"` (the `/coach` command) or `"ask"` (the player asked the coach a question, 0.8.0+) |
+| `reason` | string | Why it was taken: `"logout"` (a real logout or exit), `"save"` (a reload the addon did not start, such as a plain `/reload`; before the fix these were saved as `"logout"`), `"coach"` (the `/coach` command) or `"ask"` (the player asked the coach a question, 0.8.0+) |
 | `name`, `realm`, `race`, `class` | string | Character identity, in the game's language (for example `"Undead"`, `"Mage"`) |
 | `classFile` | string | The class in English capitals, the same in every game language (`"MAGE"`) |
 | `faction` | string | `"Horde"` or `"Alliance"` |
