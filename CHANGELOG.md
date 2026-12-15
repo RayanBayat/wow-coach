@@ -8,6 +8,9 @@ All notable changes to this project are written here. The format follows
 
 ### Fixed
 
+- Gear hints now say "this class can never use it, you can sell it" for a weapon type your
+  class can never learn (a Mage with a two-handed axe). They used to suggest asking a weapon
+  master. Weapons your class can still learn keep the old advice to check before selling.
 - Gear hints no longer call a lower item level item an upgrade over a gray worn item. The
   gray rule now only applies when the item levels are equal or one is missing.
 - A reload the addon did not start (a plain `/reload`, the game menu or another addon) is

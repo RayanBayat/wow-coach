@@ -137,7 +137,9 @@ game's words (`"Armor"`/`"Cloth"`, `"Tradeskill"`/`"Cloth"`); `equipSlot` (`"Che
 **Gear hints.** The report's "Gear hints" section (right after the bags; Python only, in
 `report_gear_hints.py`, nothing new is saved) compares bag items with the character. It
 lists armor and weapons whose type has no matching `Armor Proficiencies` or `Weapon Skills`
-line in `professions` (skipped when the save has no such lines), and "possible upgrades":
+line in `professions` (skipped when the save has no such lines). For a weapon type the class can
+learn (`class_weapons.py`, looked up by `classFile`) it says a weapon master may teach it; for one
+the class can never learn it says to sell the item. It also lists "possible upgrades":
 a usable item whose `equipSlot` maps to a worn slot that is empty, holds a lower item
 level, or holds a gray item. Rings and trinkets are compared with the weaker worn one;
 one-hand, two-hand and main-hand weapons with the main hand. The section is only a hint:
@@ -248,6 +250,14 @@ Checked against the game's own `Blizzard_CombatLog.lua` SavedVariables file:
   `C_Traits.GetGroupCurrencyInfo`. Source: `Blizzard_PlayerSpells/Camelot/ClassTalents/` in the
   same branch.
 - The addon's `.toc` interface number for Forever 1.60.1 is `16001`.
+- Which classes can learn which weapon skill is in Blizzard's game table `SkillRaceClassInfo`
+  (its `ClassMask` column), and the table `SkillLineAbility` agrees for all 15 weapon types in
+  `class_weapons.py`. Source: both tables for `wowf` build 1.60.1.71427, read on 2026-12-15 at
+  https://wago.tools/db2/SkillRaceClassInfo?build=1.60.1.71427. The same table for Classic Era
+  (1.15.9.71313) differs in one weapon: Rogues can learn axes in Forever, but not in Classic Era.
+  Blizzard's UI code has no such list, and the Warcraft Wiki's
+  [Proficiency](https://warcraft.wiki.gg/wiki/Proficiency) page describes the modern game. Check
+  the tables again when a new Forever patch changes weapon skills.
 - On a real logout or quit (not `/reload`), the game has already unloaded most of the
   character when `PLAYER_LOGOUT` fires: `UnitXPMax` returns 0, every bag has 0 slots, max
   health is 0, `UnitLevel` can be wrong and `C_SpellBook.GetSpellBookSkillLineInfo` returns
